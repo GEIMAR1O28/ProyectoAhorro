@@ -1,0 +1,1276 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ahorro Divertido | Tu progreso se guarda automáticamente</title>
+    
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Favicon -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💰</text></svg>">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', 'Comic Neue', sans-serif;
+        }
+
+        :root {
+            --fun-yellow: #FFE227;
+            --fun-orange: #FF9F1C;
+            --fun-pink: #FF70A6;
+            --fun-purple: #B980F0;
+            --fun-blue: #4B8EF0;
+            --fun-green: #8ACB88;
+            --fun-red: #FF6B6B;
+            --fun-coral: #FF8A5C;
+            --fun-mint: #95E5D1;
+            --fun-lavender: #D9B8FF;
+            --bg-gradient: linear-gradient(135deg, #FFE227 0%, #FF9F1C 50%, #FF70A6 100%);
+            --card-bg: rgba(255, 255, 255, 0.95);
+            --text-dark: #2D1B4B;
+            --text-light: #FFFAF0;
+            --text-primary: #2D1B4B;
+            --text-secondary: #4B5563;
+            --border-light: rgba(0,0,0,0.1);
+            --shadow-fun: 0 15px 30px rgba(255, 105, 180, 0.3);
+            --box-bg: white;
+            --toast-bg: white;
+        }
+
+        body.dark-mode {
+            --bg-gradient: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            --card-bg: rgba(20, 20, 40, 0.95);
+            --text-dark: #e0e0e0;
+            --text-light: #1a1a2e;
+            --text-primary: #e0e0e0;
+            --text-secondary: #b0b0b0;
+            --border-light: rgba(255,255,255,0.15);
+            --shadow-fun: 0 15px 30px rgba(0, 0, 0, 0.5);
+            --box-bg: #2d2d44;
+            --toast-bg: #2d2d44;
+        }
+
+        body[data-tema="moto"] { 
+            --theme-primary: #FF6B6B;
+            --theme-secondary: #FF8A5C;
+            --theme-gradient: linear-gradient(45deg, #FF6B6B, #FF8A5C, #FFB347);
+        }
+        body[data-tema="viaje"] { 
+            --theme-primary: #4B8EF0;
+            --theme-secondary: #6C5CE7;
+            --theme-gradient: linear-gradient(45deg, #4B8EF0, #6C5CE7, #A367DC);
+        }
+        body[data-tema="casa"] { 
+            --theme-primary: #8ACB88;
+            --theme-secondary: #FFB347;
+            --theme-gradient: linear-gradient(45deg, #8ACB88, #95E5D1, #FFB347);
+        }
+        body[data-tema="estudio"] { 
+            --theme-primary: #B980F0;
+            --theme-secondary: #FF70A6;
+            --theme-gradient: linear-gradient(45deg, #B980F0, #D9B8FF, #FF70A6);
+        }
+        body[data-tema="emprendimiento"] { 
+            --theme-primary: #FF9F1C;
+            --theme-secondary: #FFE227;
+            --theme-gradient: linear-gradient(45deg, #FF9F1C, #FFE227, #8ACB88);
+        }
+        body[data-tema="tecnologia"] { 
+            --theme-primary: #6C5CE7;
+            --theme-secondary: #4B8EF0;
+            --theme-gradient: linear-gradient(45deg, #6C5CE7, #4B8EF0, #95E5D1);
+        }
+        body[data-tema="fiesta"] { 
+            --theme-primary: #FF70A6;
+            --theme-secondary: #FFE227;
+            --theme-gradient: linear-gradient(45deg, #FF70A6, #FF9F1C, #FFE227);
+        }
+        body[data-tema="mascota"] { 
+            --theme-primary: #8ACB88;
+            --theme-secondary: #FFB347;
+            --theme-gradient: linear-gradient(45deg, #8ACB88, #95E5D1, #FFB347);
+        }
+
+        body {
+            background: var(--bg-gradient);
+            min-height: 100vh;
+            padding: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.5s ease, color 0.3s ease;
+            animation: bgMove 15s ease infinite;
+        }
+
+        @keyframes bgMove {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        .container {
+            max-width: 1400px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        /* Banner de localStorage */
+        .storage-banner {
+            background: var(--box-bg);
+            border: 3px solid var(--theme-primary, #FF6B6B);
+            border-radius: 2rem;
+            padding: 1rem 2rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            box-shadow: 0 5px 0 var(--border-light);
+        }
+
+        .storage-info {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            color: var(--text-primary);
+            font-size: 1rem;
+        }
+
+        .storage-info i {
+            color: var(--theme-primary);
+            font-size: 1.3rem;
+        }
+
+        .storage-badge {
+            background: var(--theme-gradient);
+            color: white;
+            padding: 0.5rem 1.2rem;
+            border-radius: 2rem;
+            font-size: 0.9rem;
+            font-weight: 600;
+            border: 2px solid white;
+        }
+
+        .theme-toggle {
+            position: fixed;
+            top: 2rem;
+            right: 2rem;
+            z-index: 10000;
+            background: var(--box-bg);
+            border: 4px solid var(--theme-primary, #FF6B6B);
+            border-radius: 3rem;
+            padding: 0.8rem 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            cursor: pointer;
+            box-shadow: 0 10px 0 rgba(0,0,0,0.1);
+            transition: all 0.3s;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .theme-toggle:hover {
+            transform: scale(1.05) translateY(-5px);
+            box-shadow: 0 15px 0 rgba(0,0,0,0.1);
+        }
+
+        .savings-card {
+            background: var(--card-bg);
+            border-radius: 3rem;
+            box-shadow: var(--shadow-fun);
+            padding: 2.5rem;
+            border: 4px solid var(--theme-primary, #FF6B6B);
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+        }
+
+        .savings-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: repeating-linear-gradient(45deg, transparent, transparent 20px, rgba(255,255,255,0.05) 20px, rgba(255,255,255,0.05) 40px);
+            animation: moveStripes 20s linear infinite;
+            pointer-events: none;
+        }
+
+        @keyframes moveStripes {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .goal-header {
+            display: flex;
+            gap: 2.5rem;
+            margin-bottom: 2.5rem;
+            align-items: center;
+            flex-wrap: wrap;
+            position: relative;
+            z-index: 2;
+        }
+
+        .goal-info {
+            flex: 1;
+            background: var(--box-bg);
+            border-radius: 2rem;
+            padding: 2.5rem;
+            box-shadow: 0 10px 0 var(--border-light);
+            border: 3px solid var(--theme-primary, #FF6B6B);
+            transform: rotate(-0.5deg);
+            transition: background 0.3s ease, color 0.3s ease;
+        }
+
+        .goal-image-container {
+            width: 240px;
+            height: 240px;
+            background: var(--box-bg);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 8px solid var(--theme-primary, #FF6B6B);
+            box-shadow: 0 15px 0 var(--border-light);
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+
+        .goal-image-container i {
+            font-size: 8rem;
+            color: var(--theme-primary, #FF6B6B);
+            filter: drop-shadow(5px 5px 0 var(--border-light));
+        }
+
+        .meta-badge {
+            display: inline-block;
+            background: var(--theme-gradient);
+            color: white;
+            padding: 0.8rem 1.8rem;
+            border-radius: 3rem;
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-right: 0.8rem;
+            border: 3px solid white;
+            box-shadow: 0 5px 0 var(--border-light);
+            text-shadow: 2px 2px 0 rgba(0,0,0,0.1);
+        }
+
+        /* ===== CONFIGURACIÓN MEJORADA CON MÁS ESPACIADO ===== */
+        .config-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2.5rem;
+            position: relative;
+            z-index: 2;
+        }
+
+        .config-card {
+            background: var(--box-bg);
+            border-radius: 2.5rem;
+            padding: 2.2rem;
+            border: 4px solid var(--theme-primary, #FF6B6B);
+            box-shadow: 0 12px 0 var(--border-light);
+            transition: all 0.2s, background 0.3s ease;
+            transform: rotate(var(--rotate, 0deg));
+            display: flex;
+            flex-direction: column;
+            gap: 1.2rem;
+        }
+
+        .config-card:nth-child(1) { --rotate: -0.5deg; }
+        .config-card:nth-child(2) { --rotate: 0.8deg; }
+        .config-card:nth-child(3) { --rotate: -0.3deg; }
+
+        .config-card:hover {
+            transform: scale(1.02) rotate(0deg);
+            box-shadow: 0 15px 0 var(--border-light);
+        }
+
+        .config-title {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            color: var(--theme-primary, #FF6B6B);
+            margin-bottom: 0.5rem;
+            font-weight: 700;
+            font-size: 1.4rem;
+            border-bottom: 2px dashed var(--theme-primary);
+            padding-bottom: 0.8rem;
+        }
+
+        .input-group {
+            margin-bottom: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.3rem;
+        }
+
+        .input-group label {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 1rem;
+            color: var(--text-secondary);
+            font-weight: 600;
+        }
+
+        .input-group label i {
+            color: var(--theme-primary);
+            font-size: 1.1rem;
+        }
+
+        .input-group input,
+        .input-group select,
+        .input-group textarea {
+            width: 100%;
+            padding: 1rem 1.2rem;
+            border: 3px solid var(--theme-primary, #FF6B6B);
+            border-radius: 1.5rem;
+            font-size: 1rem;
+            background: var(--box-bg);
+            color: var(--text-primary);
+            transition: all 0.2s, background 0.3s ease, color 0.3s ease;
+            font-weight: 500;
+            margin-top: 0.2rem;
+        }
+
+        .input-group textarea {
+            min-height: 100px;
+            resize: vertical;
+            line-height: 1.5;
+        }
+
+        .input-group input[readonly] {
+            background: rgba(255,105,180,0.1);
+            cursor: default;
+            font-weight: 600;
+        }
+
+        .savings-grid {
+            background: var(--box-bg);
+            border-radius: 2.5rem;
+            padding: 2.2rem;
+            margin: 2.5rem 0;
+            border: 5px solid var(--theme-primary, #FF6B6B);
+            box-shadow: 0 15px 0 var(--border-light);
+            position: relative;
+            z-index: 2;
+        }
+
+        .grid-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+        }
+
+        .grid-title {
+            font-size: 2rem;
+            color: var(--theme-primary, #FF6B6B);
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            font-weight: 700;
+            text-shadow: 3px 3px 0 rgba(255,105,180,0.2);
+        }
+
+        .progress-info {
+            background: var(--theme-gradient);
+            color: white;
+            padding: 1rem 2.2rem;
+            border-radius: 3rem;
+            font-weight: 700;
+            font-size: 1.3rem;
+            border: 3px solid white;
+            box-shadow: 0 5px 0 var(--border-light);
+            text-shadow: 2px 2px 0 rgba(0,0,0,0.1);
+        }
+
+        .boxes-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(85px, 1fr));
+            gap: 0.8rem;
+            max-height: 400px;
+            overflow-y: auto;
+            padding: 1rem;
+            background: rgba(255,105,180,0.05);
+            border-radius: 2rem;
+        }
+
+        .savings-box {
+            aspect-ratio: 1;
+            background: var(--box-bg);
+            border: 3px solid var(--theme-primary, #FF6B6B);
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s, background 0.3s ease;
+            color: var(--text-primary);
+            font-weight: 600;
+            box-shadow: 0 5px 0 var(--border-light);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .savings-box:hover {
+            transform: scale(1.1) rotate(2deg);
+            border-color: var(--theme-secondary, #FF8A5C);
+            box-shadow: 0 8px 0 var(--border-light);
+            background: var(--theme-gradient);
+            color: white;
+        }
+
+        .savings-box.completed {
+            background: var(--theme-gradient);
+            border-color: white;
+            color: white;
+            animation: party 0.5s;
+        }
+
+        @keyframes party {
+            0%, 100% { transform: scale(1); }
+            30% { transform: scale(1.2) rotate(5deg); }
+            60% { transform: scale(1.1) rotate(-5deg); }
+        }
+
+        .box-number {
+            font-size: 1rem;
+            font-weight: 700;
+        }
+
+        .box-value {
+            font-size: 0.75rem;
+            font-weight: 600;
+            background: rgba(255,105,180,0.1);
+            padding: 0.2rem 0.5rem;
+            border-radius: 2rem;
+            margin-top: 0.2rem;
+            transition: all 0.2s;
+            color: var(--text-secondary);
+        }
+
+        .motivation-panel {
+            background: var(--box-bg);
+            border-radius: 2.5rem;
+            padding: 2.2rem;
+            margin-top: 2.5rem;
+            border: 5px solid var(--theme-primary, #FF6B6B);
+            box-shadow: 0 15px 0 var(--border-light);
+            position: relative;
+            z-index: 2;
+        }
+
+        .motivation-message {
+            font-size: 1.6rem;
+            color: var(--theme-primary, #FF6B6B);
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            gap: 1.2rem;
+            font-weight: 700;
+            background: rgba(255,105,180,0.05);
+            padding: 1.8rem;
+            border-radius: 2rem;
+        }
+
+        .motivation-message span {
+            color: var(--text-primary);
+            line-height: 1.5;
+        }
+
+        .motivation-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .stat-card {
+            background: rgba(255,105,180,0.05);
+            padding: 1.5rem;
+            border-radius: 1.8rem;
+            display: flex;
+            align-items: center;
+            gap: 1.2rem;
+            border: 3px solid var(--theme-primary, #FF6B6B);
+            transition: all 0.2s, background 0.3s ease;
+        }
+
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            background: var(--box-bg);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            color: var(--theme-primary);
+            border: 3px solid var(--theme-primary);
+        }
+
+        .charts-timeline {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-top: 2.5rem;
+        }
+
+        .chart-container, .timeline-container {
+            background: var(--box-bg);
+            border-radius: 2.5rem;
+            padding: 2rem;
+            border: 4px solid var(--theme-primary, #FF6B6B);
+            box-shadow: 0 10px 0 var(--border-light);
+        }
+
+        .timeline-steps {
+            display: flex;
+            justify-content: space-between;
+            margin: 2.5rem 0;
+            position: relative;
+        }
+
+        .timeline-steps::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            width: 100%;
+            height: 6px;
+            background: repeating-linear-gradient(45deg, var(--theme-primary), var(--theme-primary) 10px, var(--theme-secondary) 10px, var(--theme-secondary) 20px);
+            transform: translateY(-50%);
+        }
+
+        .timeline-step {
+            width: 55px;
+            height: 55px;
+            border-radius: 50%;
+            background: var(--box-bg);
+            border: 4px solid var(--theme-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: var(--text-primary);
+            position: relative;
+            z-index: 2;
+            transition: all 0.3s;
+            font-size: 1.1rem;
+        }
+
+        .toast-container {
+            position: fixed;
+            top: 6rem;
+            right: 2rem;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .toast {
+            background: var(--toast-bg);
+            border-radius: 2rem;
+            padding: 1.2rem 2rem;
+            border: 4px solid var(--theme-primary, #FF6B6B);
+            display: flex;
+            align-items: center;
+            gap: 1.2rem;
+            min-width: 350px;
+            color: var(--text-primary);
+            animation: slideInFun 0.3s;
+            box-shadow: 0 10px 0 var(--border-light);
+            font-weight: 600;
+        }
+
+        .footer-fun {
+            text-align: center;
+            margin-top: 2.5rem;
+            padding: 1.2rem;
+            color: white;
+            font-size: 1.3rem;
+            font-weight: 700;
+            text-shadow: 3px 3px 0 rgba(0,0,0,0.2);
+            background: rgba(255,255,255,0.2);
+            border-radius: 3rem;
+        }
+
+        @media (max-width: 768px) {
+            .goal-header { flex-direction: column; }
+            .goal-image-container { width: 200px; height: 200px; }
+            .goal-image-container i { font-size: 6rem; }
+            .boxes-container { grid-template-columns: repeat(4, 1fr); }
+            .charts-timeline { grid-template-columns: 1fr; }
+            .theme-toggle { top: 1rem; right: 1rem; padding: 0.6rem 1.2rem; }
+            .config-card { padding: 1.8rem; }
+        }
+    </style>
+</head>
+<body data-tema="moto">
+    <!-- Botón de tema -->
+    <div class="theme-toggle" id="themeToggle">
+        <i class="fas fa-sun"></i>
+        <span id="themeText">Modo Claro</span>
+        <i class="fas fa-moon"></i>
+    </div>
+
+    <div class="toast-container" id="toastContainer"></div>
+
+    <div class="container">
+        <div class="savings-card">
+            <!-- Banner de localStorage -->
+            <div class="storage-banner">
+                <div class="storage-info">
+                    <i class="fas fa-cloud-save"></i>
+                    <span>✨ Tu progreso se guarda automáticamente en este navegador</span>
+                </div>
+                <span class="storage-badge" id="storageStatus">
+                    <i class="fas fa-check-circle"></i> Guardado local
+                </span>
+            </div>
+
+            <!-- Header -->
+            <div class="goal-header">
+                <div class="goal-info">
+                    <div style="display: flex; gap: 0.8rem; margin-bottom: 1.8rem; flex-wrap: wrap;">
+                        <span class="meta-badge" id="metaBadge">
+                            <i class="fas fa-motorcycle"></i> 🏍️ Meta: Moto
+                        </span>
+                        <span class="meta-badge" id="progresoBadge">
+                            <i class="fas fa-chart-line"></i> 0% Completado
+                        </span>
+                    </div>
+                    <h1 style="font-size: 2.8rem; margin-bottom: 1.5rem;">
+                        <i class="fas fa-piggy-bank" style="margin-right: 0.8rem; color: var(--theme-primary);"></i>
+                        ¡Ahorra y Gana!
+                    </h1>
+                    <p style="font-size: 1.3rem; font-style: italic; font-weight: 600; line-height: 1.6;" id="motivoDisplay">
+                        "Comprar mi moto soñada"
+                    </p>
+                </div>
+                <div class="goal-image-container">
+                    <i class="fas fa-motorcycle" id="goalIcon"></i>
+                </div>
+            </div>
+
+            <!-- ===== CONFIGURACIÓN MEJORADA CON MÁS ESPACIADO ===== -->
+            <div class="config-grid">
+                <div class="config-card">
+                    <div class="config-title">
+                        <i class="fas fa-coins"></i> 🎯 Meta de Ahorro
+                    </div>
+                    <div class="input-group">
+                        <label><i class="fas fa-dollar-sign"></i> Monto total (COP)</label>
+                        <input type="number" id="montoTotal" min="1000" step="1000" value="5000000">
+                    </div>
+                    <div class="input-group">
+                        <label><i class="fas fa-chart-bar"></i> Rango por casilla</label>
+                        <input type="text" id="rangoValores" readonly value="$4.000 - $93.000">
+                    </div>
+                </div>
+
+                <div class="config-card">
+                    <div class="config-title">
+                        <i class="fas fa-pen"></i> ✨ ¿Cuál es tu sueño?
+                    </div>
+                    <div class="input-group">
+                        <label><i class="fas fa-bullseye"></i> Escribe tu meta</label>
+                        <input type="text" id="metaMotivo" value="Comprar mi moto soñada" placeholder="Ej: Viajar a Cartagena 🌴">
+                    </div>
+                    <div class="input-group">
+                        <label><i class="fas fa-palette"></i> Tema divertido</label>
+                        <select id="temaSelector">
+                            <option value="moto">🏍️ Moto</option>
+                            <option value="viaje">✈️ Viaje</option>
+                            <option value="casa">🏠 Casa</option>
+                            <option value="estudio">📚 Estudio</option>
+                            <option value="emprendimiento">💼 Emprendimiento</option>
+                            <option value="tecnologia">💻 Tecnología</option>
+                            <option value="fiesta">🎉 Fiesta</option>
+                            <option value="mascota">🐕 Mascota</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="config-card">
+                    <div class="config-title">
+                        <i class="fas fa-heart"></i> 💝 Mi motivación
+                    </div>
+                    <div class="input-group">
+                        <textarea id="motivacionTexto" rows="4" placeholder="¿Por qué quieres lograr esta meta?">Quiero sentir la libertad de la carretera 🏍️</textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Grid de casillas -->
+            <div class="savings-grid">
+                <div class="grid-header">
+                    <div class="grid-title"><i class="fas fa-cubes"></i> 🎮 Tus 100 pasos</div>
+                    <div class="progress-info" id="progressInfo"><i class="fas fa-chart-line"></i> 0%</div>
+                </div>
+                <div class="boxes-container" id="boxesContainer"></div>
+            </div>
+
+            <!-- Panel de motivación -->
+            <div class="motivation-panel">
+                <div class="motivation-message" id="motivationalMessage">
+                    <i class="fas fa-quote-right"></i>
+                    <span>¡Comienza tu aventura! Cada casilla es una fiesta 🎉</span>
+                </div>
+                <div class="motivation-stats">
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fas fa-check-circle"></i></div>
+                        <div class="stat-info">
+                            <div class="stat-label">¡Completadas!</div>
+                            <div class="stat-value" id="completedCount">0/100</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fas fa-coins"></i></div>
+                        <div class="stat-info">
+                            <div class="stat-label">¡Ahorrado!</div>
+                            <div class="stat-value" id="savedAmount">$0</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fas fa-flag-checkered"></i></div>
+                        <div class="stat-info">
+                            <div class="stat-label">¡Falta!</div>
+                            <div class="stat-value" id="remainingAmount">$5.000.000</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fas fa-fire"></i></div>
+                        <div class="stat-info">
+                            <div class="stat-label">¡Racha!</div>
+                            <div class="stat-value" id="rachaActual">0 días</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Gráfico y timeline -->
+            <div class="charts-timeline">
+                <div class="chart-container">
+                    <canvas id="progressChart"></canvas>
+                </div>
+                <div class="timeline-container">
+                    <h3 style="font-size: 1.8rem; margin-bottom: 1.5rem;"><i class="fas fa-road"></i> ¡Tus hitos!</h3>
+                    <div class="timeline-steps" id="timelineSteps"></div>
+                    <div id="hitoActual" style="text-align: center; margin-top: 2rem; font-weight: 700; font-size: 1.2rem;"></div>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <div class="footer-fun">
+                <i class="fas fa-star"></i> Tu progreso se guarda automáticamente <i class="fas fa-star"></i>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // ===== CONFIGURACIÓN =====
+            const TOTAL_BOXES = 100;
+            let boxes = [];
+            let completedBoxes = 0;
+            let racha = 0;
+            let ultimaFecha = null;
+            let progressChart = null;
+            let valoresCasillas = [];
+            let darkMode = false;
+            let montoPendiente = false;
+            
+            const temas = {
+                moto: { icon: 'fa-motorcycle', nombre: 'Moto', emoji: '🏍️' },
+                viaje: { icon: 'fa-plane', nombre: 'Viaje', emoji: '✈️' },
+                casa: { icon: 'fa-home', nombre: 'Casa', emoji: '🏠' },
+                estudio: { icon: 'fa-graduation-cap', nombre: 'Estudio', emoji: '📚' },
+                emprendimiento: { icon: 'fa-briefcase', nombre: 'Emprendimiento', emoji: '💼' },
+                tecnologia: { icon: 'fa-laptop', nombre: 'Tecnología', emoji: '💻' },
+                fiesta: { icon: 'fa-glass-cheers', nombre: 'Fiesta', emoji: '🎉' },
+                mascota: { icon: 'fa-dog', nombre: 'Mascota', emoji: '🐕' }
+            };
+
+            const frases = [
+                "🎉 ¡Boom! Otra casilla completada. ¡Sigue así!",
+                "💰 ¡Ding! Tu alcancía está más feliz que nunca",
+                "🚀 ¡Despegas hacia tu meta! Una casilla menos",
+                "🌟 ¡Eres una estrella! Cada paso te acerca más",
+                "🎯 ¡Directo al éxito! Otra meta parcial lograda",
+                "🌈 ¡Arcoíris de logros! Vas increíble",
+                "🦸 ¡Superhéroe del ahorro! Continúa tu misión",
+                "🏆 ¡Trofeo mental! Cada casilla es una victoria"
+            ];
+
+            // Elementos DOM
+            const themeToggle = document.getElementById('themeToggle');
+            const themeText = document.getElementById('themeText');
+            const boxesContainer = document.getElementById('boxesContainer');
+            const montoTotal = document.getElementById('montoTotal');
+            const metaMotivo = document.getElementById('metaMotivo');
+            const motivacionTexto = document.getElementById('motivacionTexto');
+            const temaSelector = document.getElementById('temaSelector');
+            const motivoDisplay = document.getElementById('motivoDisplay');
+            const goalIcon = document.getElementById('goalIcon');
+            const metaBadge = document.getElementById('metaBadge');
+            const progresoBadge = document.getElementById('progresoBadge');
+            const motivationalMessage = document.getElementById('motivationalMessage');
+            const completedSpan = document.getElementById('completedCount');
+            const savedSpan = document.getElementById('savedAmount');
+            const remainingSpan = document.getElementById('remainingAmount');
+            const progressInfo = document.getElementById('progressInfo');
+            const rangoValores = document.getElementById('rangoValores');
+            const toastContainer = document.getElementById('toastContainer');
+            const timelineSteps = document.getElementById('timelineSteps');
+            const hitoActual = document.getElementById('hitoActual');
+            const rachaActual = document.getElementById('rachaActual');
+            const storageStatus = document.getElementById('storageStatus');
+
+            // ===== FUNCIONES DE LOCALSTORAGE =====
+            
+            function guardarProgreso() {
+                try {
+                    const casillasCompletadas = [];
+                    boxes.forEach((box, index) => {
+                        if (box.dataset.completed === 'true') {
+                            casillasCompletadas.push(index + 1);
+                        }
+                    });
+                    
+                    localStorage.setItem('ahorroProgreso', JSON.stringify(casillasCompletadas));
+                    localStorage.setItem('ahorroRacha', racha.toString());
+                    localStorage.setItem('ahorroUltimaFecha', ultimaFecha || '');
+                    localStorage.setItem('ahorroMontoTotal', montoTotal.value);
+                    localStorage.setItem('ahorroTema', document.body.dataset.tema);
+                    localStorage.setItem('ahorroMetaMotivo', metaMotivo.value);
+                    localStorage.setItem('ahorroMotivacion', motivacionTexto.value);
+                    
+                    storageStatus.innerHTML = '<i class="fas fa-check-circle"></i> Guardado ahora';
+                    setTimeout(() => {
+                        storageStatus.innerHTML = '<i class="fas fa-check-circle"></i> Guardado local';
+                    }, 2000);
+                    
+                    console.log('✅ Progreso guardado en localStorage');
+                } catch (e) {
+                    console.warn('⚠️ No se pudo guardar en localStorage:', e);
+                }
+            }
+
+            function cargarProgresoGuardado() {
+                try {
+                    const progresoGuardado = localStorage.getItem('ahorroProgreso');
+                    if (progresoGuardado) {
+                        const casillas = JSON.parse(progresoGuardado);
+                        completedBoxes = 0;
+                        
+                        casillas.forEach(numCasilla => {
+                            const box = document.querySelector(`.savings-box[data-index="${numCasilla}"]`);
+                            if (box && box.dataset.completed === 'false') {
+                                box.dataset.completed = 'true';
+                                box.classList.add('completed');
+                                completedBoxes++;
+                            }
+                        });
+                    }
+                    
+                    const rachaGuardada = localStorage.getItem('ahorroRacha');
+                    if (rachaGuardada) {
+                        racha = parseInt(rachaGuardada) || 0;
+                    }
+                    
+                    const fechaGuardada = localStorage.getItem('ahorroUltimaFecha');
+                    if (fechaGuardada) {
+                        ultimaFecha = fechaGuardada;
+                    }
+                    
+                    const montoGuardado = localStorage.getItem('ahorroMontoTotal');
+                    if (montoGuardado) {
+                        montoTotal.value = montoGuardado;
+                    }
+                    
+                    const temaGuardado = localStorage.getItem('ahorroTema');
+                    if (temaGuardado && temas[temaGuardado]) {
+                        cambiarTema(temaGuardado);
+                        temaSelector.value = temaGuardado;
+                    }
+                    
+                    const metaGuardada = localStorage.getItem('ahorroMetaMotivo');
+                    if (metaGuardada) {
+                        metaMotivo.value = metaGuardada;
+                        motivoDisplay.textContent = `"${metaGuardada}"`;
+                    }
+                    
+                    const motivacionGuardada = localStorage.getItem('ahorroMotivacion');
+                    if (motivacionGuardada) {
+                        motivacionTexto.value = motivacionGuardada;
+                    }
+                    
+                    console.log('✅ Progreso cargado desde localStorage');
+                    
+                    if (completedBoxes > 0) {
+                        mostrarToast(
+                            '👋 ¡Bienvenido de vuelta!',
+                            `Continuamos desde donde lo dejaste: ${completedBoxes} casillas completadas`,
+                            '🎯'
+                        );
+                    }
+                    
+                } catch (e) {
+                    console.warn('⚠️ No se pudo cargar desde localStorage:', e);
+                }
+            }
+
+            function formatoCOP(valor) {
+                return '$' + valor.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+            }
+
+            function mostrarToast(titulo, mensaje, icono = '🎉') {
+                const toast = document.createElement('div');
+                toast.className = 'toast celebration';
+                toast.innerHTML = `
+                    <div class="toast-icon">${icono}</div>
+                    <div class="toast-content">
+                        <div class="toast-title">${titulo}</div>
+                        <div class="toast-message">${mensaje}</div>
+                    </div>
+                    <div class="toast-close" onclick="this.parentElement.remove()">✕</div>
+                `;
+                toastContainer.appendChild(toast);
+                setTimeout(() => {
+                    if (toast.parentElement) toast.remove();
+                }, 4000);
+            }
+
+            function generarValores() {
+                const total = parseFloat(montoTotal.value) || 5000000;
+                let valores = [];
+                
+                for (let i = 0; i < TOTAL_BOXES; i++) {
+                    const progreso = (i + 1) / TOTAL_BOXES;
+                    let valor = Math.floor(2000 + (total / TOTAL_BOXES) * progreso * 1.8);
+                    valor = Math.round(valor / 1000) * 1000;
+                    if (valor < 2000) valor = 2000;
+                    valores.push(valor);
+                }
+                
+                valores.sort((a, b) => a - b);
+                
+                let sumaActual = valores.reduce((a, b) => a + b, 0);
+                let diferencia = total - sumaActual;
+                
+                for (let i = TOTAL_BOXES - 1; i >= 0 && diferencia !== 0; i--) {
+                    if (diferencia > 0) {
+                        valores[i] += 1000;
+                        diferencia -= 1000;
+                    } else if (diferencia < 0 && valores[i] > 3000) {
+                        valores[i] -= 1000;
+                        diferencia += 1000;
+                    }
+                }
+                
+                return valores;
+            }
+
+            function crearCasillas() {
+                valoresCasillas = generarValores();
+                
+                const minValor = Math.min(...valoresCasillas);
+                const maxValor = Math.max(...valoresCasillas);
+                rangoValores.value = `${formatoCOP(minValor)} - ${formatoCOP(maxValor)}`;
+                
+                boxesContainer.innerHTML = '';
+                for (let i = 0; i < TOTAL_BOXES; i++) {
+                    const box = document.createElement('div');
+                    box.className = 'savings-box';
+                    box.dataset.index = i + 1;
+                    box.dataset.completed = 'false';
+                    box.dataset.valor = valoresCasillas[i];
+                    
+                    box.innerHTML = `
+                        <span class="box-number">${i + 1}</span>
+                        <span class="box-value">${formatoCOP(valoresCasillas[i])}</span>
+                    `;
+                    
+                    box.onclick = function() {
+                        if (this.dataset.completed === 'false') {
+                            this.dataset.completed = 'true';
+                            this.classList.add('completed');
+                            completedBoxes++;
+                            
+                            const hoy = new Date().toDateString();
+                            if (ultimaFecha !== hoy) {
+                                if (ultimaFecha) {
+                                    const ayer = new Date();
+                                    ayer.setDate(ayer.getDate() - 1);
+                                    if (ultimaFecha === ayer.toDateString()) {
+                                        racha++;
+                                    } else {
+                                        racha = 1;
+                                    }
+                                } else {
+                                    racha = 1;
+                                }
+                                ultimaFecha = hoy;
+                            }
+                            
+                            const emojisRacha = ['🌱', '🔥', '⚡', '🌟', '💫', '👑'];
+                            const emojiRacha = racha <= 2 ? emojisRacha[0] : 
+                                             racha <= 5 ? emojisRacha[1] : 
+                                             racha <= 10 ? emojisRacha[2] : 
+                                             racha <= 20 ? emojisRacha[3] : 
+                                             racha <= 30 ? emojisRacha[4] : emojisRacha[5];
+                            
+                            rachaActual.textContent = `${racha} día${racha !== 1 ? 's' : ''} ${emojiRacha}`;
+                            
+                            const frase = frases[Math.floor(Math.random() * frases.length)];
+                            const span = motivationalMessage.querySelector('span');
+                            if (span) span.textContent = frase;
+                            
+                            const valor = valoresCasillas[i];
+                            const porcentaje = ((completedBoxes / TOTAL_BOXES) * 100).toFixed(1);
+                            mostrarToast(
+                                '🎊 ¡Logro desbloqueado!',
+                                `Casilla ${i + 1}: ${formatoCOP(valor)} • ${porcentaje}%`,
+                                '🎯'
+                            );
+                            
+                            actualizarEstadisticas();
+                            verificarHitos();
+                            actualizarTimeline();
+                            
+                            guardarProgreso();
+                        }
+                    };
+                    
+                    boxesContainer.appendChild(box);
+                }
+                boxes = document.querySelectorAll('.savings-box');
+            }
+
+            function actualizarEstadisticas() {
+                const total = parseFloat(montoTotal.value) || 5000000;
+                let ahorrado = 0;
+                
+                boxes.forEach(box => {
+                    if (box.dataset.completed === 'true') {
+                        ahorrado += parseFloat(box.dataset.valor);
+                    }
+                });
+                
+                const restante = total - ahorrado;
+                const porcentaje = (ahorrado / total) * 100;
+                
+                completedSpan.textContent = `${completedBoxes}/100`;
+                savedSpan.textContent = formatoCOP(ahorrado);
+                remainingSpan.textContent = formatoCOP(restante);
+                progressInfo.innerHTML = `<i class="fas fa-chart-line"></i> ${porcentaje.toFixed(1)}%`;
+                progresoBadge.innerHTML = `<i class="fas fa-chart-line"></i> ${Math.round(porcentaje)}% Completado`;
+                
+                if (progressChart) progressChart.destroy();
+                const ctx = document.getElementById('progressChart').getContext('2d');
+                const bgColor = darkMode ? '#2d2d44' : '#FFE5E5';
+                
+                progressChart = new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Completado', 'Pendiente'],
+                        datasets: [{
+                            data: [porcentaje, 100 - porcentaje],
+                            backgroundColor: [document.body.dataset.tema === 'moto' ? '#FF6B6B' : '#8ACB88', bgColor],
+                            borderWidth: 0,
+                            borderRadius: 10
+                        }]
+                    },
+                    options: {
+                        cutout: '70%',
+                        responsive: true,
+                        plugins: { legend: { display: false }, tooltip: { enabled: false } }
+                    }
+                });
+            }
+
+            function verificarHitos() {
+                const porcentaje = (completedBoxes / TOTAL_BOXES) * 100;
+                const span = motivationalMessage.querySelector('span');
+                if (!span) return;
+                
+                if (porcentaje >= 100) {
+                    span.textContent = '🏆 ¡META ALCANZADA! ¡Eres una leyenda! 🏆';
+                    mostrarToast('🎉 ¡FELICIDADES!', 'Has logrado tu meta, ¡a celebrar!', '🏆');
+                } else if (porcentaje >= 75) {
+                    span.textContent = '🚀 ¡Último empujón! Ya casi llegas';
+                } else if (porcentaje >= 50) {
+                    span.textContent = '🎯 ¡Vas por la mitad! Sigue así';
+                } else if (porcentaje >= 25) {
+                    span.textContent = '📈 ¡Excelente! Ya superaste la primera cuarta parte';
+                }
+            }
+
+            function actualizarTimeline() {
+                const hitos = [0, 25, 50, 75, 100];
+                const porcentaje = (completedBoxes / TOTAL_BOXES) * 100;
+                
+                let html = '';
+                hitos.forEach(hito => {
+                    let clase = '';
+                    if (porcentaje >= hito) clase = 'completed';
+                    else if (porcentaje >= hito - 25 && porcentaje < hito) clase = 'active';
+                    html += `<div class="timeline-step ${clase}">${hito}%</div>`;
+                });
+                timelineSteps.innerHTML = html;
+                
+                let proximo = 25;
+                if (porcentaje >= 100) proximo = 100;
+                else if (porcentaje >= 75) proximo = 100;
+                else if (porcentaje >= 50) proximo = 75;
+                else if (porcentaje >= 25) proximo = 50;
+                
+                if (porcentaje >= 100) {
+                    hitoActual.textContent = '🎉 ¡Meta alcanzada!';
+                } else {
+                    const casillasRestantes = Math.ceil((proximo * TOTAL_BOXES / 100) - completedBoxes);
+                    hitoActual.textContent = `🎯 Próximo: ${proximo}% (faltan ${casillasRestantes} casillas)`;
+                }
+            }
+
+            function cambiarTema(tema) {
+                const temaInfo = temas[tema];
+                if (temaInfo) {
+                    document.body.setAttribute('data-tema', tema);
+                    goalIcon.className = `fas ${temaInfo.icon}`;
+                    metaBadge.innerHTML = `<i class="fas ${temaInfo.icon}"></i> ${temaInfo.emoji} Meta: ${temaInfo.nombre}`;
+                    
+                    if (progressChart) {
+                        const porcentaje = (completedBoxes / TOTAL_BOXES) * 100;
+                        const bgColor = darkMode ? '#2d2d44' : '#FFE5E5';
+                        progressChart.data.datasets[0].backgroundColor = [
+                            tema === 'moto' ? '#FF6B6B' : '#8ACB88',
+                            bgColor
+                        ];
+                        progressChart.update();
+                    }
+                    
+                    guardarProgreso();
+                }
+            }
+
+            // ===== EVENT LISTENERS =====
+            
+            themeToggle.addEventListener('click', function() {
+                darkMode = !darkMode;
+                document.body.classList.toggle('dark-mode', darkMode);
+                themeText.textContent = darkMode ? 'Modo Oscuro' : 'Modo Claro';
+                
+                if (progressChart) {
+                    const porcentaje = (completedBoxes / TOTAL_BOXES) * 100;
+                    progressChart.data.datasets[0].backgroundColor = [
+                        document.body.dataset.tema === 'moto' ? '#FF6B6B' : '#8ACB88',
+                        darkMode ? '#2d2d44' : '#FFE5E5'
+                    ];
+                    progressChart.update();
+                }
+            });
+
+            montoTotal.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter' && this.value >= 1000) {
+                    e.preventDefault();
+                    completedBoxes = 0;
+                    racha = 0;
+                    ultimaFecha = null;
+                    boxes.forEach(box => {
+                        box.dataset.completed = 'false';
+                        box.classList.remove('completed');
+                    });
+                    crearCasillas();
+                    actualizarEstadisticas();
+                    actualizarTimeline();
+                    guardarProgreso();
+                    mostrarToast('💰 Meta actualizada', 'Nuevos valores generados', '🔄');
+                }
+            });
+
+            montoTotal.addEventListener('input', () => montoPendiente = true);
+            montoTotal.addEventListener('blur', function() {
+                if (this.value >= 1000 && montoPendiente) {
+                    completedBoxes = 0;
+                    racha = 0;
+                    ultimaFecha = null;
+                    boxes.forEach(box => {
+                        box.dataset.completed = 'false';
+                        box.classList.remove('completed');
+                    });
+                    crearCasillas();
+                    actualizarEstadisticas();
+                    actualizarTimeline();
+                    guardarProgreso();
+                    mostrarToast('💰 Meta actualizada', 'Nuevos valores generados', '🔄');
+                    montoPendiente = false;
+                }
+            });
+
+            metaMotivo.addEventListener('input', function() {
+                motivoDisplay.textContent = `"${this.value}"`;
+                const texto = this.value.toLowerCase();
+                if (texto.includes('moto')) cambiarTema('moto');
+                else if (texto.includes('viaj')) cambiarTema('viaje');
+                else if (texto.includes('casa')) cambiarTema('casa');
+                else if (texto.includes('estudi')) cambiarTema('estudio');
+                else if (texto.includes('emprend')) cambiarTema('emprendimiento');
+                else if (texto.includes('tecno')) cambiarTema('tecnologia');
+                else if (texto.includes('fiesta')) cambiarTema('fiesta');
+                else if (texto.includes('mascota')) cambiarTema('mascota');
+                guardarProgreso();
+            });
+
+            temaSelector.addEventListener('change', () => cambiarTema(temaSelector.value));
+            motivacionTexto.addEventListener('input', guardarProgreso);
+
+            // ===== INICIALIZAR =====
+            crearCasillas();
+            cargarProgresoGuardado();
+            actualizarEstadisticas();
+            actualizarTimeline();
+            cambiarTema('moto');
+            
+            timelineSteps.innerHTML = `
+                <div class="timeline-step">0%</div>
+                <div class="timeline-step">25%</div>
+                <div class="timeline-step">50%</div>
+                <div class="timeline-step">75%</div>
+                <div class="timeline-step">100%</div>
+            `;
+            
+            setTimeout(() => {
+                if (completedBoxes === 0) {
+                    mostrarToast('🎮 ¡Bienvenido!', 'Haz clic en las casillas para empezar', '🎯');
+                }
+            }, 1000);
+        });
+    </script>
+</body>
+</html>
